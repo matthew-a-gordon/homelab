@@ -56,6 +56,17 @@ services:
       - /data/arr/config/sabnzbd:/config
       - /data/arr/downloads:/downloads
 
+  # Cloudflare bypass proxy for Prowlarr indexers
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    restart: unless-stopped
+    ports:
+      - "8191:8191"
+    environment:
+      - LOG_LEVEL=info
+      - TZ=${TZ}
+
   # Indexer Management
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:latest
