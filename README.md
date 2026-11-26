@@ -194,6 +194,12 @@ Access SABnzbd at `http://localhost:8085`:
 - Add category: `movies` → Folder: `complete/movies`
 - Add category: `tv` → Folder: `complete/tv`
 
+**Host Whitelist:**
+- Go to Config → Special → `host_whitelist`, add `gluetun`, and save
+- Without this, SABnzbd rejects connections from Sonarr and Radarr
+
+Services must reach each other by these container names. Don't use Docker gateway IPs such as `172.x.0.1`, which can belong to another project's network.
+
 #### 2. Configure Prowlarr (Indexer Manager)
 
 Access Prowlarr at `http://localhost:9696`:
@@ -206,15 +212,15 @@ Access Prowlarr at `http://localhost:9696`:
 
 **Sync to Apps:**
 - Settings → Apps → Add Application → Sonarr
-  - Prowlarr Server: `http://prowlarr:9696` (how Sonarr reaches Prowlarr)
+  - Prowlarr Server: `http://gluetun:9696` (how Sonarr reaches Prowlarr)
   - Sonarr Server: `http://sonarr:8989` (how Prowlarr reaches Sonarr)
   - API Key: (get from Sonarr → Settings → General)
 - Settings → Apps → Add Application → Radarr
-  - Prowlarr Server: `http://prowlarr:9696` (how Radarr reaches Prowlarr)
+  - Prowlarr Server: `http://gluetun:9696` (how Radarr reaches Prowlarr)
   - Radarr Server: `http://radarr:7878` (how Prowlarr reaches Radarr)
   - API Key: (get from Radarr → Settings → General)
 - Settings → Apps → Add Application → Readarr
-  - Prowlarr Server: `http://prowlarr:9696` (how Readarr reaches Prowlarr)
+  - Prowlarr Server: `http://gluetun:9696` (how Readarr reaches Prowlarr)
   - Radarr Server: `http://readarr:8787` (how Prowlarr reaches Readarr)
   - API Key: (get from Readarr → Settings → General)
 
@@ -224,7 +230,7 @@ Access Sonarr at `http://localhost:8989`:
 
 **Download Client:**
 - Settings → Download Clients → Add → SABnzbd
-- Host: `sabnzbd` (SABnzbd container name)
+- Host: `gluetun` (SABnzbd shares the VPN container's network)
 - Port: `8085`
 - API Key: (from SABnzbd → Config → General)
 - Category: `tv`
@@ -242,7 +248,7 @@ Access Radarr at `http://localhost:7878`:
 
 **Download Client:**
 - Settings → Download Clients → Add → SABnzbd
-- Host: `sabnzbd` (SABnzbd container name)
+- Host: `gluetun` (SABnzbd shares the VPN container's network)
 - Port: `8085`
 - API Key: (from SABnzbd settings)
 - Category: `movies`
@@ -260,7 +266,7 @@ Access Readarr at `http://localhost:8787`:
 
 **Download Client:**
 - Settings → Download Clients → Add → SABnzbd
-- Host: `sabnzbd` (SABnzbd container name)
+- Host: `gluetun` (SABnzbd shares the VPN container's network)
 - Port: `8085`
 - API Key: (from SABnzbd settings)
 - Category: `books`
@@ -328,7 +334,7 @@ Access qBittorrent at `http://localhost:8080`:
 
 **Sonarr Configuration:**
 - Settings → Download Clients → Add → qBittorrent
-- Host: `qbittorrent`
+- Host: `gluetun` (qBittorrent shares the VPN container's network)
 - Port: `8080`
 - Username: `admin`
 - Password: (your new password)
@@ -337,7 +343,7 @@ Access qBittorrent at `http://localhost:8080`:
 
 **Radarr Configuration:**
 - Settings → Download Clients → Add → qBittorrent
-- Host: `qbittorrent`
+- Host: `gluetun` (qBittorrent shares the VPN container's network)
 - Port: `8080`
 - Username: `admin`
 - Password: (your password)
@@ -542,7 +548,7 @@ docker-compose down
 
 ## Configuration Notes
 
-- **Download Clients**: Configure Sonarr/Radarr to connect to download clients via their container names
+- **Download Clients**: Configure Sonarr/Radarr to connect to both download clients using the hostname `gluetun`
 - **Storage Paths**: Use `/data/downloads` and `/data/media` as configured in docker-compose
 - **VPN Selection**: Gluetun automatically selects optimal NordVPN server
 - **Port Access**: Plex handles external access automatically via Remote Access or Plex Relay

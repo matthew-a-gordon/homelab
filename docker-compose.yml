@@ -13,6 +13,7 @@ services:
       - "6881:6881"   # qBittorrent incoming connections
       - "6881:6881/udp"
       - "8085:8085"   # SABnzbd WebUI
+      - "9696:9696"   # Prowlarr WebUI
     volumes:
       - /data/arr/config/gluetun:/gluetun
     environment:
@@ -20,7 +21,8 @@ services:
       - VPN_TYPE=wireguard
       - WIREGUARD_PRIVATE_KEY=${WIREGUARD_PRIVATE_KEY}
       - SERVER_COUNTRIES=United States
-      - FIREWALL_OUTBOUND_SUBNETS=192.168.0.0/16,172.16.0.0/12,10.0.0.0/8
+      # Home LAN only. Don't add broad ranges such as 172.16.0.0/12, which cover other Docker networks.
+      - FIREWALL_OUTBOUND_SUBNETS=192.168.0.0/24
       - TZ=${TZ}
 
   # BitTorrent Client (via VPN)
@@ -67,13 +69,14 @@ services:
       - LOG_LEVEL=info
       - TZ=${TZ}
 
-  # Indexer Management
+  # Indexer Management (via VPN)
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:latest
     container_name: prowlarr
     restart: unless-stopped
-    ports:
-      - "9696:9696"
+    network_mode: "service:gluetun"
+    depends_on:
+      - gluetun
     environment:
       - PUID=1000
       - PGID=1000
@@ -236,6 +239,7 @@ services:
       - /data/immich/model-cache:/cache
     environment:
       - TZ=${TZ}
+      - MACHINE_LEARNING_MODEL_REVISION=v2
     deploy:
       resources:
         reservations:
@@ -247,7 +251,7 @@ services:
       disable: false
 
   immich-redis:
-    image: docker.io/valkey/valkey:8
+    image: docker.io/valkey/valkey:9
     container_name: immich_redis
     restart: unless-stopped
     healthcheck:
@@ -269,3 +273,6 @@ services:
 networks:
   default:
     name: arr_network
+    ipam:
+      config:
+        - subnet: 172.18.0.0/16
